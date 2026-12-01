@@ -242,12 +242,12 @@ and integrity of the software and manuscript.
 # Acknowledgements
 
 This work was supported by a Muscular Dystrophy Association award to F.d.S.L. (award 1291397;
-https://doi.org/10.55762/MDA.1291397.pc.gr.198128) and a Tools-To-Therapies (T^3^) grant from the
-Manton Center for Orphan Disease Research. The funders had no role in the design, development, or
+https://doi.org/10.55762/MDA.1291397.pc.gr.198128) and a Tools-To-Therapies (T^3^) grant to
+F.d.S.L. and L.M.K. from the Manton Center for Orphan Disease Research. The funders had no role in the design, development, or
 reporting of the software. [Thanks to the outside tester, with their consent.]
 L.M.K. serves on the scientific advisory boards of Dyne, Myofinity, Cellular Intelligence, and
 Elenae Therapeutics, and consults for Advertent Biotherapeutics and PeterBio. The other authors
-declare no competing interests. [J.R.C. and F.d.S.L.: confirm.]
+declare no competing interests.
 
 # References
 
