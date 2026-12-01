@@ -9,10 +9,12 @@
   fibers instead of becoming a final type.
 - **Corrected demo download:** the completed demo's one such decision is marked uncertain, so
   that fiber is unresolved; the earlier decisions stay in the event log.
+- **Image names with spaces:** `prepare`, finalization, and the other later steps now find the
+  outputs of images whose names contain spaces (#121).
 - **Version label:** run artifacts record `application_version` 0.5.2 (v0.5.1 recorded 0.5.0).
 - No change to segmentation, feature extraction, models, or the outputs of projects whose review
-  decisions use the project's classes. v0.5.1 projects open unchanged. This is the version the
-  JOSS paper describes.
+  decisions use the project's classes and whose image names have no spaces. v0.5.1 projects open
+  unchanged. This is the version the JOSS paper describes.
 
 ### Fixed
 
@@ -22,6 +24,11 @@
   Example: Type I on a panel with no Type I stain. Review such fibers again, or mark them
   uncertain. The current review window already offers only the project's classes; older review
   sessions could hold other classes.
+- **Images with spaces in their names are no longer skipped (#121).** `run` writes their output
+  files with underscores, but later steps looked for spaces: `prepare` skipped such images, and
+  finalization could silently drop their nucleus counts. Every lookup now uses one naming rule;
+  existing batch outputs work without a rerun. `prepare`'s no-usable-image error now says why
+  each image was skipped.
 - **Version label in outputs.** `fibertypeqc.__version__`, written as `application_version` in
   run artifacts, still said 0.5.0 in v0.5.1; it now matches `pyproject.toml`, and a test keeps
   the two and `CITATION.cff` in step.
@@ -34,7 +41,7 @@
   decisions stay in the event log. demo_mouse_2 has 182 reviewed fibers instead of 183; rounded
   compositions are unchanged. The corrected `fibertypeqc_demo.zip` is a v0.5.2 release download,
   finalized at commit 43a3365 with the commands in `docs/demo.md`; its runnable `demo_project/` and
-  `images/` are identical to v0.5.1. The README report images and the paper's Figure 2b are
+  `images/` are identical to v0.5.1. The README report images and the paper's Figure 3b are
   captured from it.
 
 ### Paper
@@ -44,8 +51,9 @@
 
 ### Documentation
 
-- ROADMAP: the outside test (C3) is described as what it was: an install and a demonstration
-  run on the example data, not an evaluation of the launcher or research adoption.
+- ROADMAP: the test by a non-author (C3) is described as what it was: an install and both
+  demonstrations in the launcher, not research adoption.
+- Review guide: how to start a review over from the model calls (#123).
 
 ## v0.5.1
 
