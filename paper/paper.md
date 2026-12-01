@@ -243,7 +243,9 @@ and integrity of the software and manuscript.
 
 [Funding sources and grant numbers.] [Statement of whether the funders had any role in the design,
 development, or reporting of the software.] [Thanks to the outside tester, with their consent.]
-The authors declare no competing interests. [Authors: confirm.]
+L.M.K. serves on the scientific advisory boards of Dyne, Myofinity, Cellular Intelligence, and
+Elenae Therapeutics, and consults for Advertent Biotherapeutics and PeterBio. The other authors
+declare no competing interests. [J.R.C. and F.d.S.L.: confirm.]
 
 # References
 
