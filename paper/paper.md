@@ -217,12 +217,10 @@ Two public demonstrations distributed with the release run end to end: four fiel
 a reviewed cohort report, and a model-builder project taken from blind labels through building,
 test evaluation, promotion, and exact rollback.
 
-[Pending: an outside demonstration run is in progress; confirm this sentence before submission.]
-An outside researcher installed FiberTypeQC and ran the demonstration workflow on the example
-data; their feedback informed usability changes, such as numbering image channels from one as
-microscope software does. This was a usability test, not research adoption, and the graphical
-launcher has not yet been evaluated externally. Validation across laboratories and staining
-conditions remains future work.
+A researcher at the same institution who is not an author installed FiberTypeQC and ran both
+demonstrations in the graphical launcher; their feedback informed usability changes, such as
+numbering image channels from one as microscope software does. This was a usability test, not
+research adoption. Validation across laboratories and staining conditions remains future work.
 
 ![Review and its result, on the public demonstration. (a) The staged review window: fibers are outlined in the color of their current call over the raw stain channels; the panel shows the review stage, why the current fiber was flagged, and the decision controls. (b) The cohort HTML report: provenance, and each animal's composition before and after one reviewer's example review.\label{fig:review}](figures/review_window.png)
 
@@ -243,8 +241,9 @@ and integrity of the software and manuscript.
 
 This work was supported by a Muscular Dystrophy Association award to F.d.S.L. (award 1291397;
 https://doi.org/10.55762/MDA.1291397.pc.gr.198128) and a Tools-To-Therapies (T^3^) grant to
-F.d.S.L. and L.M.K. from the Manton Center for Orphan Disease Research. The funders had no role in the design, development, or
-reporting of the software. [Thanks to the outside tester, with their consent.]
+F.d.S.L. and L.M.K. from the Manton Center for Orphan Disease Research. The funders had no role in
+the design, development, or reporting of the software. We thank Vivienne Zhao for testing
+FiberTypeQC.
 L.M.K. serves on the scientific advisory boards of Dyne, Myofinity, Cellular Intelligence, and
 Elenae Therapeutics, and consults for Advertent Biotherapeutics and PeterBio. The other authors
 declare no competing interests.
