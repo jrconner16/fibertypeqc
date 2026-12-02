@@ -1,5 +1,5 @@
 ---
-title: 'FiberTypeQC: auditable fiber typing with quality control and guided review for skeletal muscle immunofluorescence'
+title: 'FiberTypeQC: human-in-the-loop machine learning for skeletal muscle fiber typing'
 tags:
   - Python
   - skeletal muscle
