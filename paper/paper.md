@@ -12,54 +12,22 @@ authors:
   - name: James R. Conner
     orcid: 0000-0002-8886-1475
     affiliation: 1
-  - name: Felipe de Souza Leite
-    orcid: 0000-0003-2493-8872
-    affiliation: "1, 2"
   - name: Louis M. Kunkel
     orcid: 0000-0001-6126-0242
+    affiliation: "1, 2"
+  - name: Felipe de Souza Leite
+    orcid: 0000-0003-2493-8872
     affiliation: "1, 3"
 affiliations:
   - name: Division of Genetics and Genomics, Boston Children's Hospital, Boston, MA, United States
     index: 1
-  - name: Department of Pediatrics, Harvard Medical School, Boston, MA, United States
-    index: 2
   - name: The Manton Center for Orphan Disease Research, Boston Children's Hospital, Boston, MA, United States
+    index: 2
+  - name: Department of Pediatrics, Harvard Medical School, Boston, MA, United States
     index: 3
-date: 19 November 2026
+date: 1 December 2026
 bibliography: paper.bib
 ---
-
-<!--
-DRAFT STATUS: REMOVE THIS COMMENT, ALL AUTHOR NOTES, AND THE CLAIM MAP BEFORE SUBMISSION.
-- Describes v0.5.2 (release PR prepared 2026-11-19; not yet tagged; Zenodo concept DOI
-  10.5281/zenodo.23893717). The paper claims released features only, so submit after the v0.5.2
-  tag. Set `date` to the submission date.
-- Submit after 2026-11-30: JOSS requires the repository to have been public for more than six
-  months (created 2026-05-31).
-- Revised 2026-11-19: positive contribution statement in State of the field; new Software design
-  paragraphs on building a model and on finalized outputs; staged review rewritten; research
-  impact restructured; two figures (paper/figures/make_figures.py); AI disclosure and
-  acknowledgements restructured with placeholders.
-- Second pass 2026-11-19: builder and improver evaluation distinguished; provenance claim limited
-  to finalized fiber-type decisions; QC wording no longer implies validated enrichment;
-  marker-negative builder class explained; Figure 1 labels and Figure 2 (corrected demo report,
-  napari layer panel cropped) regenerated.
-- v0.5.2 pass 2026-11-19: body trimmed to about 1,660 words; the Finalized outputs paragraph
-  states the unsupported-class refusal (merged in #117, ships in v0.5.2).
-- Figures reworked 2026-11-19 (three figures): Figure 1 is a visual pipeline built from the demo's
-  own data; Figure 2 is the launcher on the builder demo and its Build results; Figure 3 is the
-  review window over the cohort report. Screenshots are captured by
-  `paper/figures/capture_screenshots.py --demo DEMO --builder BUILDER_DEMO` (after
-  `fibertypeqc build` on the builder demo), and the figures composed by
-  `paper/figures/make_figures.py --demo DEMO` (v0.5.2 demo downloads).
-- Bracketed placeholders [like this] in the text must be filled or removed by the authors.
-- Leave out of the paper: eMHC builder classes (experimental, synthetic tests only); nuclei in
-  results (experimental, central cut-off unchecked); accuracy figures in the text. Figure 2b
-  shows the builder demo's own Build results window, whose candidate scores the caption says are
-  not an accuracy estimate (author's choice, 2026-11-19).
-- JOSS limit: "between 750-1750 words". The guidelines do not say whether captions count; the
-  body is kept comfortably under 1,750 and captions are extra.
--->
 
 # Summary
 
@@ -249,105 +217,3 @@ Elenae Therapeutics, and consults for Advertent Biotherapeutics and PeterBio. Th
 declare no competing interests.
 
 # References
-
-<!--
-AUTHOR NOTES (REMOVE BEFORE SUBMISSION)
-- Statement of need, para 2: the 200,000-fiber figure appears only here. It shows research-scale
-  use only.
-- State of the field: the sentence that existing muscle tools "center on measuring images" and
-  general platforms leave conventions to each lab is a characterization; check it against each
-  cited tool before submission.
-- "train new models from the modest number of labels a laboratory can realistically collect": the
-  builder demo uses 731 blind labels; the recipe minimum is 30 per class. This is a design
-  rationale, not a performance claim; cut it if a reviewer reads it otherwise.
-- Outside tester sentence (marked pending in the text): the first outside tester may have only
-  installed the software and run the synthetic reference test. A demonstration run by an outside
-  researcher is in progress (a retry, or a second tester); a co-author's run does not count as
-  outside. Once it is done, rewrite the sentence to match what was actually run and remove the
-  bracket. ROADMAP C3 is corrected in PR #117. The issues #83, #84, #90 were filed by the developer, so the paper does not present
-  them as outside contributions. Confirm that channel numbering came from their feedback, and get
-  consent before thanking them by name.
-- Figure 3b and the demo: the released v0.5.1 demo had one fiber (demo_section_b, label 39)
-  finalized as Type I on the three-class panel. PR #117 adds the finalization check, corrects the
-  demo with scripts/mark_fiber_uncertain.py (fiber unresolved, no class chosen). The v0.5.2
-  fibertypeqc_demo.zip is rebuilt from the v0.5.1 download with the docs/demo.md commands and
-  finalized at 43a3365; Figures 1 and 3 come from that same folder (report code revision
-  43a336561418).
-- Version label: v0.5.1 outputs record application_version 0.5.0 (fibertypeqc/__init__.py).
-  Fixed in #117, with a consistency test (tests/test_version_consistency.py).
-- Unsupported-class refusal: src/review/finalization.py (_allowed_classes);
-  tests/test_review_finalization.py (test_reviewed_class_the_project_cannot_produce_is_refused,
-  test_reviewed_class_is_checked_against_review_classes_without_a_model).
-
-Claim-to-evidence map (REMOVE BEFORE SUBMISSION)
-- One CLI over a project folder; status reports the next step: src/cli.py (build_parser).
-- Panel mismatch refused; digest verified: fibertypeqc/model_manifest.py,
-  fibertypeqc/model_resolution.py; tests/test_model_manifest.py, tests/test_model_resolution.py.
-- Pinned feature extraction: tests/test_model_resolution.py
-  (test_quad_manifest_pins_every_feature_setting, test_manifest_rejects_partial_feature_pins).
-- Candidate families (logistic, random forest, histogram gradient boosting):
-  manifests/builder/recipe.v1.yaml, manifests/improver/recipe.v1.yaml.
-- QC flags with reasons: src/review/guided_review_widget.py ("Why shown", describe_reason).
-- Predictions untouched; changed inputs refused; value_source labels: src/review/finalization.py;
-  tests/test_review_finalization.py (test_unreviewed_fibers_keep_predictions_and_inputs_are_untouched,
-  test_changed_inputs_and_changed_predictions_are_refused).
-- Staged review, section and area verdicts read by finalization, click-to-check, no clicking in
-  blind mode: src/review/section_stage_widget.py, src/review/guided_review_widget.py;
-  tests/test_review_stages.py.
-- Blind mode hides calls and names; evaluation roles: tests/test_blind_reference.py.
-- Projects without a model (segment and measure, calls unclassified): tests/test_no_model_project.py.
-- Builder recipe and recommendation rule (min 3 training mice; 30 labels per class from 2+ mice
-  with 5+ each; median per-mouse macro-F1 >= baseline + 0.10; pooled recall >= 0.70 per class):
-  manifests/builder/recipe.v1.yaml; src/model_builder.py; tests/test_model_builder.py
-  (test_build_end_to_end, test_minimums, test_baseline_is_the_majority_of_each_folds_training_mice,
-  test_decide_applies_both_conditions_and_breaks_ties_in_recipe_order,
-  test_training_features_exclude_area_dapi_and_emhc).
-- Test mice set aside automatically before labels, never trained on: tests/test_test_mice.py.
-- Test evaluation, promotion, exact rollback, recorded overrides:
-  tests/test_model_evaluation_promotion.py
-  (test_evaluate_promote_and_rollback_restore_the_project_exactly,
-  test_promotion_needs_a_current_evaluation_or_a_recorded_override,
-  test_recall_warning_names_classes_below_the_bar).
-- Improver promotion rule: manifests/improver/recipe.v1.yaml; src/model_improver.py;
-  tests/test_model_improver.py (test_too_few_mice_never_yields_a_recommendation).
-- Explicit promotion and rollback: tests/test_promote_model.py.
-- Finalized outputs: final/final_fiber_table.csv (prediction, final_type, value_source);
-  results/image_summary.csv, mouse_summary.csv, cohort_summary.csv (exclusions by reason),
-  ROI summaries when ROIs are defined; results/cohort_report.html (model, code revision,
-  final-table SHA-256, predicted vs finalized composition). docs/output_schema.md; docs/demo.md.
-- Launcher runs the same commands as the CLI: src/launcher.py; tests/test_launcher.py
-  (test_launcher_and_status_agree_on_the_next_step).
-- HPC: docs/install.md, "HPC clusters (Slurm and Open OnDemand)". Slurm job scripts are the
-  user's; FiberTypeQC does not orchestrate arrays (scripts/slurm_panel_array.sh is an example).
-- Cross-platform agreement (0.36%, 0.29 pp): snapshot comparison on the demo, ROADMAP "Current
-  state"; tests/test_reference_snapshot.py.
-- Snapshots: tests/test_reference_snapshot.py. Core/research boundary: tests/test_core_boundary.py.
-- CI and reference run: .github/workflows/ci.yml, scripts/run_reference.py.
-- Model evidence: docs/model_cards/.
-- Demos: release downloads fibertypeqc_demo.zip and fibertypeqc_builder_demo.zip; docs/demo.md.
-  Builder demo checked from the zip: build recommends a model; rollback restores every file.
-- Figures, all from paper/figures/make_figures.py --demo <v0.5.2 demo folder>:
-  - Figure 1 thumbnails are demo_section_a data: images/demo_section_a.tif (display gamma only),
-    batch/demo_section_a/*_cellpose_labels.tif outlines, *_fibers.csv (type1_p75 = IIb,
-    type2_p75 = IIa, fiber_type, needs_review), a crop of screens/review.png, and
-    results/mouse_summary.csv for demo_mouse_1 (prop_predicted_* and prop_final_*; IIx 25.6%
-    predicted, 15.8% finalized). The 320 px window is chosen by a fixed rule (most IIa, IIx, and
-    flagged fibers), not by eye.
-  - Screenshots in paper/figures/screens/ come from paper/figures/capture_screenshots.py: Qt's
-    window grab of FiberTypeQC's own windows at a fixed size (launcher and Build results in the
-    light theme, the launcher's path line shown as ~/fibertypeqc_builder_demo/...; review window
-    with napari's layer panels and status bar hidden, on the first flagged fiber), and headless
-    Chrome for the cohort report.
-  - Figure 2: screens/launcher_builder.png and screens/build_results.png at equal height.
-  - Figure 3: screens/review.png over screens/cohort_report.png, resized and framed, not edited.
-- Builder vs improver evaluation: builder: manifests/builder/recipe.v1.yaml (leave_one_mouse_out
-  on training mice; test mice from evaluation_roles.csv, src/model_evaluation.py); improver:
-  src/model_improver.py docstring and docs/user_guide.md "Adapt the model from your review"
-  (held-out mice among reviewed fibers, "mostly hard cases; it is not an accuracy estimate").
-- Marker-negative builder class, not IIx: docs/user_guide.md "Panels without a model";
-  tests/test_model_builder_other_panels.py (IIx refused as a builder class on panels without a
-  IIx stain; all-negative fibers are `negative`).
-- value_source is per finalized fiber-type decision: src/review/finalization.py (VALUE_SOURCES).
-- Releases: v0.5.0 (Zenodo 10.5281/zenodo.24321794), v0.5.1 (10.5281/zenodo.24325302), v0.5.2
-  (pending tag); concept DOI 10.5281/zenodo.23893717.
--->

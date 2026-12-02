@@ -11,16 +11,16 @@ authors:
     family-names: Conner
     orcid: "https://orcid.org/0000-0002-8886-1475"
     affiliation: "Division of Genetics and Genomics, Boston Children's Hospital, Boston, MA, USA"
-  - given-names: Felipe
-    family-names: de Souza Leite
-    orcid: "https://orcid.org/0000-0003-2493-8872"
-    affiliation: "Division of Genetics and Genomics, Boston Children's Hospital, Boston, MA, USA; Department of Pediatrics, Harvard Medical School, Boston, MA, USA"
   - given-names: Louis M.
     family-names: Kunkel
     orcid: "https://orcid.org/0000-0001-6126-0242"
     affiliation: "Division of Genetics and Genomics, Boston Children's Hospital, Boston, MA, USA; The Manton Center for Orphan Disease Research, Boston Children's Hospital, Boston, MA, USA"
+  - given-names: Felipe
+    family-names: de Souza Leite
+    orcid: "https://orcid.org/0000-0003-2493-8872"
+    affiliation: "Division of Genetics and Genomics, Boston Children's Hospital, Boston, MA, USA; Department of Pediatrics, Harvard Medical School, Boston, MA, USA"
 version: "0.5.2"
-date-released: "2026-11-19"
+date-released: "2026-12-01"
 doi: "10.5281/zenodo.23893717"
 identifiers:
   - type: doi
