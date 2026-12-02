@@ -54,6 +54,7 @@
 - ROADMAP: the test by a non-author (C3) is described as what it was: an install and both
   demonstrations in the launcher, not research adoption.
 - Review guide: how to start a review over from the model calls (#123).
+- Author order in `CITATION.cff` and the paper: Conner, Kunkel, de Souza Leite (last author).
 
 ## v0.5.1
 

@@ -12,18 +12,18 @@ authors:
   - name: James R. Conner
     orcid: 0000-0002-8886-1475
     affiliation: 1
-  - name: Felipe de Souza Leite
-    orcid: 0000-0003-2493-8872
-    affiliation: "1, 2"
   - name: Louis M. Kunkel
     orcid: 0000-0001-6126-0242
+    affiliation: "1, 2"
+  - name: Felipe de Souza Leite
+    orcid: 0000-0003-2493-8872
     affiliation: "1, 3"
 affiliations:
   - name: Division of Genetics and Genomics, Boston Children's Hospital, Boston, MA, United States
     index: 1
-  - name: Department of Pediatrics, Harvard Medical School, Boston, MA, United States
-    index: 2
   - name: The Manton Center for Orphan Disease Research, Boston Children's Hospital, Boston, MA, United States
+    index: 2
+  - name: Department of Pediatrics, Harvard Medical School, Boston, MA, United States
     index: 3
 date: 1 December 2026
 bibliography: paper.bib
