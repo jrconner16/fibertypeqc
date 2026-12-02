@@ -12,7 +12,9 @@ study results, and the model has not been validated on a random hold-out sample
 ([model card](model_cards/ta_three_class_logistic_v1.md)).
 
 **Source and licence.** The images were acquired in the FiberTypeQC authors' laboratory and are
-shared with permission for demonstrating and testing FiberTypeQC. They are cropped and renamed
+shared with permission for demonstrating and testing FiberTypeQC. The mice were studied under a
+protocol approved by the Boston Children's Hospital Institutional Animal Care and Use Committee
+(protocol 02345). They are cropped and renamed
 (`demo_section_a`..`d`). The demo images and the files in
 `fibertypeqc_demo.zip` are released under the
 [Creative Commons Attribution 4.0 licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/);
