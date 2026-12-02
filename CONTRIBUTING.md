@@ -53,6 +53,12 @@ Rules that keep results trustworthy:
   per-fiber tables from real data, results from unpublished studies, or models trained on
   unpublished data. `scripts.check_repository` and the pre-commit hook catch common mistakes.
 
+## Support and maintenance
+
+FiberTypeQC is maintained by James Conner at Boston Children's Hospital. Issues and pull requests
+are answered on a best-effort basis. The maintainer reviews and merges changes; larger changes are
+agreed in an issue first.
+
 ## Code of conduct
 
 Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).

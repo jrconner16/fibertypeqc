@@ -211,7 +211,8 @@ This work was supported by a Muscular Dystrophy Association award to F.d.S.L. (a
 https://doi.org/10.55762/MDA.1291397.pc.gr.198128) and a Tools-To-Therapies (T^3^) grant to
 F.d.S.L. and L.M.K. from the Manton Center for Orphan Disease Research. The funders had no role in
 the design, development, or reporting of the software. We thank Vivienne Zhao for testing
-FiberTypeQC.
+FiberTypeQC. The demonstration images are from mice studied under a protocol approved by the Boston
+Children's Hospital Institutional Animal Care and Use Committee (protocol 02345).
 L.M.K. serves on the scientific advisory boards of Dyne, Myofinity, Cellular Intelligence, and
 Elenae Therapeutics, and consults for Advertent Biotherapeutics and PeterBio. The other authors
 declare no competing interests.

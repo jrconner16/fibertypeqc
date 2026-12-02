@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Documentation
+
+- CONTRIBUTING: who maintains FiberTypeQC and how issues and pull requests are handled.
+- Paper and demo docs: the animal protocol the demonstration images were acquired under.
+
 ## v0.5.2
 
 ### Release summary
