@@ -177,6 +177,15 @@ def test_init_unattended_writes_config_panel_and_sample_sheet(tmp_path, capsys):
     assert cli.main(["init", str(root), "--images", str(images), "--yes"]) == 2  # already exists
 
 
+def test_project_location_warning_only_inside_code_folder(tmp_path):
+    code, images = tmp_path / "fibertypeqc", tmp_path / "data" / "images"
+
+    warning = cli.project_location_warning(code / "study", images, code_root=code)
+
+    assert warning is not None and str(tmp_path / "data" / "study") in warning
+    assert cli.project_location_warning(tmp_path / "study", images, code_root=code) is None
+
+
 def test_init_interactive_custom_panel(tmp_path, monkeypatch, capsys):
     images = _images(tmp_path, names=("slide",))
     answers = iter(
