@@ -115,6 +115,9 @@ def build_project(
                 f"skipped {image_id}: fiber labels or table missing (run_batch --retain-mode full)"
             )
             continue
+        source_image = Path(sample["raw_image_path"]).expanduser()
+        if not source_image.is_absolute():
+            source_image = (sample_sheet.parent / source_image).resolve()
         if base_id != image_id:
             exported = sorted(
                 (batch_dir / "raw_scene_exports" / base_id).glob(
@@ -127,9 +130,7 @@ def build_project(
             raw_image = exported[0]
             section_id = f"section-{match.group('number')}"
         else:
-            raw_image = Path(sample["raw_image_path"]).expanduser()
-            if not raw_image.is_absolute():
-                raw_image = (sample_sheet.parent / raw_image).resolve()
+            raw_image = source_image
             section_id = sample.get("section_id") or "s1"
         model_versions.add(_model_version(prediction_dir / f"{stem}_run.json"))
         condition = {
@@ -143,6 +144,7 @@ def build_project(
                 "mouse_id": sample["mouse_id"],
                 "section_id": section_id,
                 "raw_image_path": _relative(raw_image, project_dir),
+                "source_image": _relative(source_image, project_dir),
                 "prediction_directory": _relative(prediction_dir, project_dir),
                 "condition": condition,
                 "applicable_domains": ["fiber_segmentation", "fiber_typing"],

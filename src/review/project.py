@@ -46,6 +46,14 @@ class ProjectImage:
     applicable_domains: frozenset[Domain] = field(
         default_factory=lambda: frozenset({Domain.FIBER_SEGMENTATION})
     )
+    # The file named in the sample sheet; differs from raw_image_path for a scene exported from a
+    # multi-scene CZI. Optional (older projects); never checked for existence.
+    source_image: Path | None = None
+
+    @property
+    def source_file(self) -> Path:
+        """The original image file: the sample sheet's file, else the image that was read."""
+        return self.source_image or self.raw_image_path
 
 
 @dataclass(frozen=True)
@@ -142,6 +150,13 @@ def _parse_image(
         _required_text(raw, "prediction_directory", context),
         f"{context}.prediction_directory",
     )
+    source_image = None
+    if raw.get("source_image") not in (None, ""):
+        source_image = _resolve(
+            manifest_directory,
+            _required_text(raw, "source_image", context),
+            f"{context}.source_image",
+        )
     condition = raw.get("condition", {})
     if not isinstance(condition, dict):
         raise ValueError(f"{context}.condition must be a mapping")
@@ -190,6 +205,7 @@ def _parse_image(
         condition=dict(condition),
         outputs=outputs,
         applicable_domains=frozenset(applicable_domains),
+        source_image=source_image,
     )
 
 

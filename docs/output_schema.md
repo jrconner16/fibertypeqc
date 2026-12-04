@@ -231,7 +231,9 @@ The Napari review UI writes:
 ## Finalized Review Outputs
 
 `scripts.finalize_review_project` writes, per image, `<image_id>_fibers_finalized.csv`: the
-original fiber-table columns unchanged, prefixed by `image_id`, `mouse_id`, `section_id`, plus:
+original fiber-table columns unchanged, prefixed by `image_id`, `mouse_id`, `section_id`,
+`source_file`, and `source_folder` (the original image's file name and the name of its folder, not
+the full path; for a scene exported from a multi-scene CZI, the CZI), plus:
 
 - `final_type`: the analysis value; empty when excluded or unresolved.
 - `value_source`: `predicted`, `reviewed`, `excluded`, or `unresolved`.
@@ -260,6 +262,9 @@ and warnings.
 (`mouse_summary.csv`, fibers pooled across sections), per image and analysis ROI
 (`roi_summary.csv`), and long-format cohort statistics (`cohort_summary.csv`: condition columns,
 `fiber_class`, `view` = `final` or `predicted`, `n_mice`, `mean_proportion`, `sd_proportion`).
+Image rows name their `source_file` and `source_folder`; mouse rows list every distinct
+`source_files` and `source_folders` (`; `-joined), so results stay traceable to the images even
+when mouse IDs are arbitrary. They are absent when summarizing finalized tables from older versions.
 
 Per-row columns include `n_fibers_total`, `n_excluded` (and `n_excluded_image|section|region|
 outside_analysis_roi|fiber_review|edge_of_image`), `n_analysis`, `n_resolved`, `n_unresolved`,

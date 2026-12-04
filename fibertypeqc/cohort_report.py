@@ -334,6 +334,9 @@ def build_cohort_report(results_dir: Path) -> str:
             mouse,
             [
                 ("mouse_id", "Mouse", "text"),
+            ]
+            + ([("source_folders", "Image folder", "text")] if "source_folders" in mouse else [])
+            + [
                 ("n_images", "Images", "int"),
                 ("n_analysis", "Analysis fibers", "int"),
                 ("n_resolved", "Resolved", "int"),
