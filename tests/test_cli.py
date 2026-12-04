@@ -97,6 +97,29 @@ def test_status_follows_the_workflow_stages(tmp_path, capsys):
     assert f"python -m fibertypeqc finalize {root}" in output
 
 
+def test_improve_readiness_names_what_is_still_short():
+    labels = pd.Series(["iia"] * 12 + ["iib"] * 4)
+    mice = pd.Series(["m1"] * 8 + ["m2"] * 8)
+
+    message = cli.improve_readiness_message(
+        labels, mice, ["iia", "iib", "iix"], per_class=10, min_mice=3
+    )
+
+    assert "iib 4/10" in message and "iix 0/10" in message and "mice 2/3" in message
+    assert "iia" not in message.split("So far:")[1]
+    assert "Accepting the model's call counts" in message
+
+
+def test_improve_readiness_points_to_improve_when_enough():
+    labels = pd.Series(["iia", "iib"] * 15)
+    mice = pd.Series(["m1", "m2", "m3"] * 10)
+
+    message = cli.improve_readiness_message(labels, mice, ["iia", "iib"], per_class=10, min_mice=3)
+
+    assert message.startswith("Your review has enough decisions (30 fibers from 3 mice)")
+    assert "Improve the model from review decisions" in message
+
+
 def test_steps_call_scripts_with_project_paths(tmp_path, monkeypatch):
     root = _project(tmp_path)
     calls: list[tuple[str, list[str]]] = []
