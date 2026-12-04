@@ -138,6 +138,24 @@ def _group_summary(group: pd.DataFrame, classes: list[str]) -> dict[str, Any]:
     return row
 
 
+SOURCE_COLUMNS = ("source_file", "source_folder")
+
+
+def _sources(group: pd.DataFrame, *, joined: bool) -> dict[str, str]:
+    """Original image file and folder names; for a mouse, every distinct one, '; '-joined.
+
+    Empty when the finalized table predates these columns.
+    """
+    row = {}
+    for column in SOURCE_COLUMNS:
+        if column not in group.columns:
+            continue
+        values = sorted({str(value) for value in group[column].dropna() if str(value)})
+        key = f"{column}s" if joined else column
+        row[key] = "; ".join(values)
+    return row
+
+
 def _flags(values: pd.Series) -> pd.Series:
     """True/False from a CSV column that may hold booleans or their text."""
     return values.map(lambda v: str(v).strip().lower() == "true")
@@ -201,6 +219,7 @@ def summarize(
                 "image_id": image_id,
                 "mouse_id": group["mouse_id"].iloc[0],
                 "section_id": group["section_id"].iloc[0],
+                **_sources(group, joined=False),
                 **_group_summary(group, classes),
             }
             for image_id, group in table.groupby("image_id", sort=True)
@@ -211,6 +230,7 @@ def summarize(
             {
                 "mouse_id": mouse_id,
                 "n_images": group["image_id"].nunique(),
+                **_sources(group, joined=True),
                 **_group_summary(group, classes),
             }
             for mouse_id, group in table.groupby("mouse_id", sort=True)

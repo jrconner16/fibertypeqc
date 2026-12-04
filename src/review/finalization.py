@@ -384,6 +384,10 @@ def finalize_image(
     if clashing:
         raise FinalizationError(f"{image.image_id}: fiber table already has {clashing}.")
     table = pd.concat([predictions, final], axis=1)
+    # Original file name and its folder name (not the full path), so results stay traceable to
+    # the images even when mouse IDs are arbitrary.
+    table.insert(0, "source_folder", image.source_file.parent.name)
+    table.insert(0, "source_file", image.source_file.name)
     table.insert(0, "section_id", image.section_id)
     table.insert(0, "mouse_id", image.mouse_id)
     table.insert(0, "image_id", image.image_id)

@@ -90,6 +90,9 @@ def test_builds_project_with_split_sections_and_conditions(tmp_path, capsys):
     assert images["slide_section-02"]["raw_image_path"].endswith(
         "raw_scene_exports/slide/slide_section-02.tif"
     )
+    # The original file stays recorded for exported scenes, so results can name it.
+    assert images["slide_section-02"]["source_image"] == "../raw/slide.czi"
+    assert images["plain"]["source_image"] == "../raw/plain.tif"
     assert images["slide_section-01"]["mouse_id"] == "m2"
     assert images["slide_section-01"]["condition"] == {"genotype": "mdx"}
     assert "skipped broken: batch status failed" in capsys.readouterr().out

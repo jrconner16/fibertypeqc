@@ -140,6 +140,9 @@ def test_unreviewed_fibers_keep_predictions_and_inputs_are_untouched(tmp_path):
     assert table["prob_iia"].tolist() == [0.9, 0.1, 0.1, 0.2]
     assert table["fiber_type"].tolist() == list(MODEL_CALLS.values())
     assert table["flagged_unreviewed"].tolist() == [False, False, True, True]
+    # Without a recorded source_image (older projects) the image that was read is named.
+    assert set(table["source_file"]) == {"one.tif"}
+    assert set(table["source_folder"]) == {tmp_path.name}
     image = manifest["images"][0]
     assert image["verification"] == "verified"
     assert image["counts"]["predicted"] == 4 and image["counts"]["flagged_unreviewed"] == 2
