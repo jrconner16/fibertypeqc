@@ -59,6 +59,9 @@ an older clone, which would republish removed history.
 
 ## Git/GitHub discipline
 
+Branches: bug fixes and documentation go to `main` through short PRs. Feature work is developed
+on `feat/*` branches and is merged only with the maintainer's approval.
+
 Before starting a substantial work package:
 - confirm current branch and upstream;
 - fetch remote changes;
