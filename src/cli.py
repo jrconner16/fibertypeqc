@@ -260,7 +260,71 @@ def project_status(project: ProjectFolder) -> dict[str, Any]:
     report = project.results_dir / "cohort_report.html"
     if report.is_file() and report.stat().st_mtime >= manifest_path.stat().st_mtime:
         status.update(stage="reported", report=str(report))
+    readiness = improve_readiness(project)
+    if readiness:
+        status["notes"].append(readiness)
     return status
+
+
+def improve_readiness(project: ProjectFolder) -> str | None:
+    """Whether the review decisions are enough for 'improve', in words; None if it cannot tell.
+
+    Counts what 'improve' would train on (kept and corrected calls in the model's classes, test
+    mice left out) against the recipe's minimums, without extracting features or fitting.
+    """
+    if project.no_model or not project.review_state.is_file():
+        return None
+    from fibertypeqc.model_resolution import resolve_model_argument
+    from src.model_improver import load_recipe, review_labels
+    from src.review.project import load_project
+    from src.review.roles import POOL, allowed_images
+    from src.review.storage import load_session
+
+    try:
+        review = load_project(project.review_project)
+        session = load_session(project.review_state, expected_project_id=review.project_id)
+        resolved = resolve_model_argument(project.model or default_model_id() or "")
+        manifest = yaml.safe_load(resolved.manifest_path.read_text(encoding="utf-8"))
+        recipe = load_recipe()
+    except (OSError, ValueError, KeyError):
+        return None
+    classes = [str(value) for value in manifest.get("outputs", [])]
+    if not classes:
+        return None
+    labels, _ = review_labels(session, classes)
+    pool = allowed_images(review, POOL)
+    if pool is not None:
+        labels = labels[labels["image_id"].isin(pool)]
+    mice = labels["image_id"].map({image.image_id: image.mouse_id for image in review.images})
+    return improve_readiness_message(
+        labels["label"],
+        mice,
+        classes,
+        per_class=int(recipe["minimum_labels_per_class"]),
+        min_mice=int(recipe["promotion_rule"]["minimum_mice"]),
+    )
+
+
+def improve_readiness_message(
+    labels: pd.Series, mice: pd.Series, classes: list[str], *, per_class: int, min_mice: int
+) -> str:
+    """The readiness note from usable labels and their mice (one entry per labelled fiber)."""
+    n_mice = mice.nunique()
+    counts = labels.value_counts().reindex(classes, fill_value=0)
+    short = [f"{name} {int(n)}/{per_class}" for name, n in counts.items() if n < per_class]
+    if n_mice < min_mice:
+        short.append(f"mice {n_mice}/{min_mice}")
+    if not short:
+        return (
+            f"Your review has enough decisions ({len(labels)} fibers from {n_mice} mice) to try "
+            "adapting the model: More > Improve the model from review decisions, or "
+            "'python -m fibertypeqc improve'. It never changes the model by itself."
+        )
+    return (
+        f"To adapt the model from your review, 'improve' needs {per_class} reviewed fibers per "
+        f"class from at least {min_mice} mice. So far: {', '.join(short)}. Accepting the "
+        "model's call counts as a decision; only looking at a fiber does not."
+    )
 
 
 def builder_status(project: ProjectFolder) -> dict[str, Any]:
