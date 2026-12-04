@@ -140,9 +140,34 @@ a batch job.
 
 ## Model files
 
-Released models are not stored in the repository. Download them from the
-[releases page](https://github.com/jrconner16/fibertypeqc/releases) and pass the file with
-`--model` (or name it in the project config). The pipeline verifies each file by its SHA-256.
+Released models are not stored in the repository; they are files attached to each
+[release](https://github.com/jrconner16/fibertypeqc/releases/latest), under **Assets**. Pick the
+one that matches your stains:
+
+| File | Stains (panel) | Classes | Model card |
+|---|---|---|---|
+| `quad_four_class_rf_v1.joblib` | laminin, Type I, Type IIa, Type IIb | I, IIa, IIx, IIb | [card](model_cards/quad_four_class_rf_v1.md) |
+| `ta_three_class_logistic_v1.joblib` | laminin, Type IIa, Type IIb | IIa, IIx, IIb | [card](model_cards/ta_three_class_logistic_v1.md) |
+
+IIx is inferred from the absence of the other stains. Each model was developed on one cohort, and
+transfer to other muscles is untested; on other muscles, review more fibers and consider
+[adapting the model](user_guide.md#adapt-the-model-from-your-review). For any other combination
+of stains, [build a model](user_guide.md#panels-without-a-model) instead.
+
+Keep downloaded models in one folder outside the code folder, for example `~/fibertypeqc_models/`,
+and either:
+
+- point FiberTypeQC at that folder once, so projects can name the model by its ID
+  (`quad_four_class_rf_v1`, the `init` default):
+
+  ```bash
+  export FIBERTYPEQC_MODEL_ROOT=~/fibertypeqc_models   # add to ~/.zshrc or ~/.bashrc to keep it
+  ```
+
+- or give the file itself: `init ... --model ~/fibertypeqc_models/quad_four_class_rf_v1.joblib`.
+
+The pipeline checks each file against its registered SHA-256, so a renamed or damaged file is
+refused rather than used.
 
 ## Next steps
 
