@@ -86,6 +86,29 @@ def test_mouse_level_pools_sections_and_classes_are_ordered():
     assert outputs["_classes"]["fiber_class"].tolist() == ["i", "iia", "iix", "iib"]
 
 
+def test_summaries_name_the_source_files_and_folders():
+    final = _final_table()
+    sources = {
+        "a1": ("slide_1.czi", "mouse_a_folder"),
+        "a2": ("slide_2.czi", "mouse_a_folder"),
+        "b1": ("slide_1.czi", "mouse_b_folder"),
+        "c1": ("slide_3.czi", "mouse_c_folder"),
+    }
+    final["source_file"] = final["image_id"].map(lambda i: sources[i][0])
+    final["source_folder"] = final["image_id"].map(lambda i: sources[i][1])
+
+    outputs = summarize(final)
+
+    image = outputs["image_summary"].set_index("image_id")
+    assert image.loc["a2", "source_file"] == "slide_2.czi"
+    assert image.loc["a2", "source_folder"] == "mouse_a_folder"
+    mouse = outputs["mouse_summary"].set_index("mouse_id")
+    assert mouse.loc["mouse_a", "source_files"] == "slide_1.czi; slide_2.czi"
+    assert mouse.loc["mouse_a", "source_folders"] == "mouse_a_folder"
+    # Older finalized tables have no source columns; summaries simply omit them.
+    assert "source_files" not in summarize(_final_table())["mouse_summary"].columns
+
+
 def test_roi_and_cohort_summaries():
     conditions = {
         "a1": {"genotype": "mdx"},
