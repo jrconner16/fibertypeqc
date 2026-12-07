@@ -20,6 +20,11 @@ myproject/
   samples.csv                # one row per image: fill in mouse_id (and any group columns)
 ```
 
+`myproject/` is created where you run the command. Keep projects outside the FiberTypeQC code
+folder, for example next to your images (`init /path/to/myproject --images /path/to/images`):
+results then stay with the data, and nothing from a study can be committed with the code by
+accident. `init` warns if the project would be inside the code folder.
+
 Then open `samples.csv` and fill in `mouse_id` for each image. Any other column you add or fill
 (for example `group` or `genotype`) becomes a condition for cohort summaries. If mouse IDs are in
 your file names, `--mouse-id-pattern` fills them in, e.g. `--mouse-id-pattern '^(m\d+)_'`.

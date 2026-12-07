@@ -829,6 +829,24 @@ def _choose_panel(images: list[Path], interactive: bool, requested: str | None) 
         raise ProjectError(str(exc)) from exc
 
 
+CODE_ROOT = Path(__file__).resolve().parents[1]
+
+
+def project_location_warning(
+    root: Path, images_dir: Path, code_root: Path = CODE_ROOT
+) -> str | None:
+    """A warning when a project would sit inside the FiberTypeQC code folder."""
+    if not root.is_relative_to(code_root):
+        return None
+    suggestion = images_dir.parent / root.name
+    return (
+        f"Warning: {root} is inside the FiberTypeQC code folder ({code_root}). Projects hold "
+        "your images' sample sheet and results, which should not live next to the code (they "
+        "could be committed by accident, and updating the code is harder). Consider moving it, "
+        f"for example to {suggestion}."
+    )
+
+
 def command_init(args: argparse.Namespace) -> int:
     root = args.project.expanduser().resolve()
     config_path = root / CONFIG_NAME
@@ -890,6 +908,9 @@ def command_init(args: argparse.Namespace) -> int:
             f"\nBefore 'prepare': open samples.csv and fill in mouse_id for {missing_mice} "
             "image(s). Rename or add columns (e.g. group, genotype) to define cohort groups."
         )
+    location = project_location_warning(root, images_dir)
+    if location:
+        print(f"\n{location}")
     print(f"\nNext: python -m fibertypeqc run {root}")
     return 0
 

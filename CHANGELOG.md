@@ -2,7 +2,14 @@
 
 ## Unreleased
 
+### Fixed
+
+- `init` warns when the new project folder is inside the FiberTypeQC code folder, where study
+  files could be committed with the code by accident, and suggests a folder next to the images.
+
 ### Documentation
+
+- User guide: keep projects outside the code folder, for example next to the images.
 
 - CONTRIBUTING: who maintains FiberTypeQC and how issues and pull requests are handled.
 - Paper and demo docs: the animal protocol the demonstration images were acquired under.
