@@ -59,8 +59,16 @@ an older clone, which would republish removed history.
 
 ## Git/GitHub discipline
 
-Branches: bug fixes and documentation go to `main` through short PRs. Feature work is developed
-on `feat/*` branches and is merged only with the maintainer's approval.
+Branches:
+- `main` is the released line that JOSS reviewers read. While the paper is under review, it
+  takes only bug fixes, documentation corrections, and necessary stability fixes, each through a
+  short PR.
+- New functionality targets `dev`. Develop each feature on a `feat/*` branch made from `dev`, and
+  squash-merge its PR into `dev`.
+- After fixes land on `main`, merge `main` into `dev` with a regular merge (no rebase).
+- `dev` goes into `main` only with the maintainer's explicit approval, through a regular-merge PR
+  that becomes the next minor release.
+- Never move, delete, or re-push a release tag (for example `v0.5.2`).
 
 Before starting a substantial work package:
 - confirm current branch and upstream;
