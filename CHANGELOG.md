@@ -6,10 +6,22 @@
 
 - `init` warns when the new project folder is inside the FiberTypeQC code folder, where study
   files could be committed with the code by accident, and suggests a folder next to the images.
+- Results name each image's source file and folder, so mouse IDs can be traced back to the
+  images (#133). The finalized tables and `image_summary.csv` add `source_file` and
+  `source_folder`; `mouse_summary.csv` adds `source_files` and `source_folders`. These are names,
+  not full paths, and for a scene from a multi-scene CZI they name the CZI. Columns are only
+  added; no existing value changes. Run `prepare` again to record the original file; until then,
+  the image that was read is used.
+- After finalize, `status` and the launcher say whether the review has enough decisions to
+  improve the model, and if not, what is short (#132). This is a note only; nothing is trained.
 
 ### Documentation
 
 - User guide: keep projects outside the code folder, for example next to the images.
+- Install guide: which model file to download, the stains and classes it needs, and where to keep
+  it (#131).
+- AGENTS.md and CONTRIBUTING: while the paper is under review, `main` takes only fixes and
+  documentation, and new features go to the `dev` branch.
 
 - CONTRIBUTING: who maintains FiberTypeQC and how issues and pull requests are handled.
 - Paper and demo docs: the animal protocol the demonstration images were acquired under.

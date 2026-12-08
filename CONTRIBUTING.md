@@ -35,7 +35,8 @@ CI runs the same checks on every push and pull request.
 ## Making a change
 
 1. Open an issue first for anything larger than a small fix, so the approach can be agreed.
-2. Work on a branch and keep the change focused on one problem.
+2. Work on a branch and keep the change focused on one problem. Bug fixes and documentation
+   corrections target `main`; new features target `dev`.
 3. Add or update tests. Tests use synthetic data only.
 4. Update the documentation and add a line to `CHANGELOG.md` under "Unreleased".
 5. Open a pull request describing what changed and how you checked it.
