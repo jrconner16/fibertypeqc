@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- Cohort report: fiber counts per section and mouse, and fiber size (minimum Feret diameter and
+  area) as half-eye plots (density, median, 50% and 95% intervals) per section, mouse, and
+  condition group, optionally by final fiber type; with DAPI, the share of fibers with 0–4+
+  nuclei (#129). New tables `fiber_measurements.csv` (one row per analysis fiber) and
+  `fiber_morphology_summary.csv` (n, median, intervals) hold the numbers. Additive only: no
+  existing table value changes, and mouse medians equal the existing `median_*` columns.
+
 ### Fixed
 
 - `init` warns when the new project folder is inside the FiberTypeQC code folder, where study

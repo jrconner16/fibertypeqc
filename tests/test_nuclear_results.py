@@ -92,6 +92,15 @@ def test_nuclei_reach_final_tables_summaries_and_report(tmp_path):
     report = build_cohort_report(tmp_path / "results")
     assert "<h2>Nuclei</h2>" in report and "<b>Interstitial</b>" in report
     assert "Centrally nucleated mean ± SD" in report and "33.3%" in report
+    assert "<h3>Nuclei per fiber</h3>" in report
+
+    distribution = pd.read_csv(tmp_path / "results" / "fiber_morphology_summary.csv")
+    nuclei = distribution[
+        (distribution["measure"] == "nuclei_count") & (distribution["level"] == "mouse")
+    ].set_index("fiber_class")
+    # Over analysis fibers with nuclear data, as mean_nuclei_per_fiber: the excluded fiber is out.
+    assert nuclei.loc["all", "n_fibers"] == 3
+    assert nuclei.loc["iia", "n_fibers"] == 1
 
 
 def test_old_position_names_give_the_same_counts(tmp_path):

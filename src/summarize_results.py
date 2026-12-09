@@ -38,6 +38,7 @@ import yaml
 
 from fibertypeqc.artifacts import file_sha256, git_commit
 from fibertypeqc.cohort_report import ID_DTYPES
+from fibertypeqc.fiber_distributions import interval_summary
 from src.fiber_type_labels import normalize_review_label
 
 RESULTS_SCHEMA_VERSION = "fibertypeqc.results.v1"
@@ -66,6 +67,16 @@ NUCLEUS_COUNT_COLUMNS = (
     "n_nuclei_interstitial",
     "n_nuclei_ambiguous",
 )
+# Distribution measures, in microns when pixel size is known, else in pixels.
+MORPHOLOGY_MEASURES = (("feret_min_um", "feret_min_px"), ("area_um2", "area"))
+DISTRIBUTION_DEFINITIONS = {
+    "fiber_measurements": "one row per analysis fiber: identifiers, conditions, value source, "
+    "final class, and the measures summarized in fiber_morphology_summary",
+    "fiber_morphology_summary": "per section, mouse, and condition group (fibers pooled), overall "
+    "and per final class: n, median, 50% (q25-q75) and 95% (q025-q975) intervals. Morphology over "
+    "resolved fibers (as the median_* columns); nuclei per fiber over analysis fibers with "
+    "nuclear data, and per class over resolved fibers of that class",
+}
 
 
 def ordered_classes(values: set[str]) -> list[str]:
@@ -204,6 +215,77 @@ def _nuclear_cohort(joined: pd.DataFrame, keys: list[str], classes: list[str]) -
     return pd.DataFrame(rows)
 
 
+def distribution_measures(columns: Any) -> list[str]:
+    """Morphology measures present (microns preferred), then nuclei per fiber if measured."""
+    measures = [
+        micron if micron in columns else pixel
+        for micron, pixel in MORPHOLOGY_MEASURES
+        if micron in columns or pixel in columns
+    ]
+    if "nuclei_count" in columns and "centrally_nucleated" in columns:
+        measures.append("nuclei_count")
+    return measures
+
+
+def _fiber_measurements(
+    table: pd.DataFrame, measures: list[str], conditions: dict[str, dict[str, str]], keys: list[str]
+) -> pd.DataFrame:
+    analysis = table[table["is_analysis"]]
+    frame = analysis[["image_id", "mouse_id", "section_id"]].copy()
+    for key in keys:
+        frame[key] = analysis["mouse_id"].map(lambda m, k=key: conditions.get(m, {}).get(k, ""))
+    frame["value_source"] = analysis["value_source"]
+    frame["final_class"] = analysis["final_class"].where(analysis["is_resolved"], "")
+    for measure in measures:
+        frame[measure] = pd.to_numeric(analysis[measure], errors="coerce")
+    if "nuclei_count" in measures:
+        frame["centrally_nucleated"] = analysis["centrally_nucleated"]
+    return frame.sort_values(["image_id"], kind="stable").reset_index(drop=True)
+
+
+def _measure_rows(
+    fibers: pd.DataFrame, measure: str, classes: list[str]
+) -> list[tuple[str, pd.Series]]:
+    """(fiber_class, values) pairs under the definitions in DISTRIBUTION_DEFINITIONS."""
+    resolved = fibers[fibers["final_class"] != ""]
+    overall = fibers if measure == "nuclei_count" else resolved
+    pairs = [("all", overall[measure])]
+    pairs += [(name, resolved.loc[resolved["final_class"] == name, measure]) for name in classes]
+    return pairs
+
+
+def _morphology_summary(
+    fibers: pd.DataFrame, measures: list[str], classes: list[str], keys: list[str]
+) -> pd.DataFrame:
+    rows = []
+    units: list[tuple[str, str, pd.DataFrame]] = [
+        ("section", str(image_id), group) for image_id, group in fibers.groupby("image_id")
+    ]
+    units += [("mouse", str(mouse_id), group) for mouse_id, group in fibers.groupby("mouse_id")]
+    if keys:
+        for values, group in fibers.groupby(keys, sort=True):
+            values = values if isinstance(values, tuple) else (values,)
+            label = " · ".join(f"{k}={v}" for k, v in zip(keys, values, strict=True))
+            units.append(("group", label, group))
+    for level, unit, group in units:
+        base = {"level": level, "unit": unit}
+        if keys:
+            base.update({k: group[k].iloc[0] if group[k].nunique() == 1 else "" for k in keys})
+        for measure in measures:
+            for name, values in _measure_rows(group, measure, classes):
+                values = values.dropna()
+                rows.append(
+                    {
+                        **base,
+                        "measure": measure,
+                        "fiber_class": name,
+                        "n_mice": int(group.loc[values.index, "mouse_id"].nunique()),
+                        **interval_summary(values),
+                    }
+                )
+    return pd.DataFrame(rows)
+
+
 def summarize(
     final: pd.DataFrame,
     conditions: dict[str, dict[str, Any]] | None = None,
@@ -261,9 +343,14 @@ def summarize(
                     )
                 ]
             )
+    mouse_conditions = _mouse_conditions(table, conditions) if conditions else {}
+    keys = sorted({key for value in mouse_conditions.values() for key in value})
+    measures = distribution_measures(table.columns)
+    if measures:
+        fibers = _fiber_measurements(table, measures, mouse_conditions, keys)
+        outputs["fiber_measurements"] = fibers
+        outputs["fiber_morphology_summary"] = _morphology_summary(fibers, measures, classes, keys)
     if conditions:
-        mouse_conditions = _mouse_conditions(table, conditions)
-        keys = sorted({key for value in mouse_conditions.values() for key in value})
         if keys:
             joined = mouse.assign(
                 **{
@@ -350,7 +437,11 @@ def write_results(final_dir: Path, output_dir: Path, project_path: Path | None) 
         "created_at_utc": datetime.now(UTC).isoformat(),
         "git_commit": git_commit(),
         "fiber_classes": classes,
-        "definitions": {**DEFINITIONS, **(NUCLEAR_DEFINITIONS if nuclear else {})},
+        "definitions": {
+            **DEFINITIONS,
+            **(NUCLEAR_DEFINITIONS if nuclear else {}),
+            **(DISTRIBUTION_DEFINITIONS if "fiber_measurements" in written else {}),
+        },
         "inputs": {
             "final_fiber_table_sha256": file_sha256(final_table_path),
             "finalization_manifest": (

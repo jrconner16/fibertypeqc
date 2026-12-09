@@ -175,7 +175,10 @@ def test_cli_writes_tables_manifest_and_report_from_exported_tables(tmp_path: Pa
         "mouse_summary",
         "roi_summary",
         "cohort_summary",
+        "fiber_measurements",
+        "fiber_morphology_summary",
     }
+    assert "fiber_morphology_summary" in manifest["definitions"]
     assert manifest["definitions"]["mouse_level"] == "fibers pooled across sections"
     report = (results / "cohort_report.html").read_text()
     assert (
@@ -243,3 +246,56 @@ def test_numeric_looking_ids_stay_as_written(tmp_path: Path):
     report = build_cohort_report(tmp_path / "r")
     assert ">007<" in report and ">1<" in report
     assert ">1.0<" not in report and ">7.0<" not in report
+
+
+def test_fiber_size_distributions_match_the_summary_medians(tmp_path: Path):
+    final_dir = tmp_path / "final"
+    final_dir.mkdir()
+    table = _final_table()
+    table["feret_min_um"] = table["area"] / 10
+    table.to_csv(final_dir / "final_fiber_table.csv", index=False)
+    project = tmp_path / "project.yaml"
+    project.write_text(
+        yaml.safe_dump(
+            {
+                "images": [
+                    {"image_id": i, "condition": {"genotype": g}}
+                    for i, g in (("a1", "mdx"), ("a2", "mdx"), ("b1", "wt"), ("c1", "wt"))
+                ]
+            }
+        )
+    )
+
+    manifest = write_results(final_dir, tmp_path / "r", project)
+
+    results = tmp_path / "r"
+    fibers = pd.read_csv(results / "fiber_measurements.csv")
+    assert len(fibers) == 6  # analysis fibers only; the two excluded fibers are left out
+    assert {"genotype", "feret_min_um", "area"} <= set(fibers.columns)
+    assert "area_um2" not in fibers.columns  # pixels only when no micron column exists
+    summary = pd.read_csv(results / "fiber_morphology_summary.csv")
+    mouse = pd.read_csv(results / "mouse_summary.csv").set_index("mouse_id")
+    rows = summary[(summary["level"] == "mouse") & (summary["fiber_class"] == "all")]
+    medians = rows[rows["measure"] == "feret_min_um"].set_index("unit")["median"]
+    assert medians.to_dict() == mouse["median_feret_min_um"].dropna().to_dict()
+    # Morphology is over resolved fibers: mouse_a's unresolved fiber is not counted.
+    assert rows.set_index(["unit", "measure"]).loc[("mouse_a", "area"), "n_fibers"] == 3
+    group = summary[(summary["level"] == "group") & (summary["fiber_class"] == "all")]
+    assert set(group["unit"]) == {"genotype=mdx", "genotype=wt"}
+    assert group.set_index(["unit", "measure"]).loc[("genotype=mdx", "area"), "n_mice"] == 1
+    assert "fiber_measurements" in manifest["definitions"]
+
+    report = build_cohort_report(results)
+    assert "<h2>Fiber size</h2>" in report and "Minimum Feret diameter (µm)" in report
+    assert "By final fiber type" in report and "<h2>Fibers counted</h2>" in report
+
+
+def test_summary_without_morphology_writes_no_distribution_tables(tmp_path: Path):
+    final_dir = tmp_path / "final"
+    final_dir.mkdir()
+    _final_table().drop(columns=["area"]).to_csv(final_dir / "final_fiber_table.csv", index=False)
+
+    manifest = write_results(final_dir, tmp_path / "r", None)
+
+    assert "fiber_measurements" not in manifest["tables"]
+    assert "<h2>Fiber size</h2>" not in build_cohort_report(tmp_path / "r")
