@@ -280,6 +280,20 @@ counts; with conditions, `nuclear_cohort_summary.csv` gives mean, SD, and n acro
 centrally nucleated proportion (`fiber_class` = `all` or a class). The report adds a Nuclei section.
 The central cut-off (halfway from edge to centre) has not been checked against manual counts.
 
+With morphology columns, `fiber_measurements.csv` has one row per analysis fiber: `image_id`,
+`mouse_id`, `section_id`, the condition columns, `value_source`, `final_class` (empty when
+unresolved), minimum Feret diameter and area (`feret_min_um` and `area_um2`, or `feret_min_px` and
+`area` in pixels when pixel size is unknown), and with nuclear outputs `nuclei_count` and
+`centrally_nucleated`. `fiber_morphology_summary.csv` is long format: `level` (`section`, `mouse`,
+or `group`, fibers pooled), `unit` (image ID, mouse ID, or `key=value` condition label), the
+condition columns, `measure`, `fiber_class` (`all` or a class), `n_mice`, `n_fibers`, `median`, and
+the 50% (`q25`, `q75`) and 95% (`q025`, `q975`) intervals. Morphology is over resolved fibers, so
+mouse medians equal `median_*` in `mouse_summary.csv`; nuclei per fiber is over analysis fibers
+with nuclear data, and per class over resolved fibers of that class. The report draws these as
+fiber counts, half-eye plots (density, median, intervals) per section, mouse, and group, optionally
+by final fiber type, and the share of fibers with 0–4+ nuclei. Groups pool fibers; for statistics,
+use one value per mouse.
+
 `results_manifest.json`
 (`fibertypeqc.results.v1`) records definitions, class order, input and table digests, and the
 finalization manifest. For a model made with `build`, it also records `class_labels`, the panel's

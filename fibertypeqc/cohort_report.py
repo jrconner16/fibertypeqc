@@ -12,7 +12,10 @@ import json
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
+
+from fibertypeqc.fiber_distributions import density, finite, interval_summary
 
 # Reference categorical slots (light, dark), validated in fixed order for adjacent stacked fills.
 CLASS_COLORS = {
@@ -68,6 +71,9 @@ body {{ background: var(--surface); color: var(--ink); margin: 0;
 main {{ max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }}
 h1 {{ font-size: 22px; margin: 0 0 4px; }}
 h2 {{ font-size: 17px; margin: 32px 0 8px; }}
+h3 {{ font-size: 15px; margin: 20px 0 6px; }}
+details {{ margin: 8px 0 16px; }}
+summary {{ cursor: pointer; color: var(--ink-2); }}
 p.meta, .note {{ color: var(--ink-2); }}
 .table-wrap {{ overflow-x: auto; }}
 table {{ border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 8px 0; }}
@@ -257,6 +263,270 @@ def _nuclei_sections(
     return sections
 
 
+MEASURE_LABELS = {
+    "feret_min_um": "Minimum Feret diameter (µm)",
+    "feret_min_px": "Minimum Feret diameter (pixels)",
+    "area_um2": "Fiber area (µm²)",
+    "area": "Fiber area (pixels)",
+    "nuclei_count": "Nuclei per fiber",
+}
+LEVEL_TITLES = {"section": "Per section", "mouse": "Per mouse", "group": "Per group"}
+NUCLEI_BINS = ("0", "1", "2", "3", "4+")
+
+
+def _ticks(low: float, high: float, target: int = 6) -> list[float]:
+    span = high - low
+    if span <= 0:
+        return [low]
+    raw = span / target
+    magnitude = 10 ** np.floor(np.log10(raw))
+    step = next(m * magnitude for m in (1, 2, 5, 10) if m * magnitude >= raw)
+    first = np.ceil(low / step) * step
+    return [float(t) for t in np.arange(first, high + step / 2, step) if t <= high]
+
+
+def _fmt(value: float) -> str:
+    return f"{value:.0f}" if abs(value) >= 100 else f"{value:.3g}"
+
+
+def _half_eye_chart(
+    rows: list[tuple[str, pd.Series, str]], low: float, high: float, measure: str
+) -> str:
+    """One half-eye per row: density slab, 95% and 50% intervals, median dot (shared x axis)."""
+    label_w, plot_w, slab_h, row_h = 170, 600, 22, 34
+    scale = plot_w / (high - low)
+
+    def x_of(value: float) -> float:
+        return label_w + (min(max(value, low), high) - low) * scale
+
+    parts = []
+    y = 4
+    for label, values, color in rows:
+        stats = interval_summary(values)
+        if not stats["n_fibers"]:
+            continue
+        base = y + slab_h + 2
+        curve = density(values, low, high)
+        if curve is not None:
+            step = plot_w / curve.size
+            points = " ".join(
+                f"{label_w + (i + 0.5) * step:.1f},{base - v * slab_h:.1f}"
+                for i, v in enumerate(curve)
+            )
+            parts.append(
+                f'<polygon points="{label_w:.1f},{base} {points} {label_w + plot_w:.1f},{base}" '
+                f'fill="{color}" fill-opacity="0.35"/>'
+            )
+        tip = (
+            f"{label}: n = {stats['n_fibers']}, median {_fmt(stats['median'])}, "
+            f"50% {_fmt(stats['q25'])}–{_fmt(stats['q75'])}, "
+            f"95% {_fmt(stats['q025'])}–{_fmt(stats['q975'])}"
+        )
+        parts.append(
+            f'<g><title>{html.escape(tip)}</title>'
+            f'<line x1="{x_of(stats["q025"]):.1f}" x2="{x_of(stats["q975"]):.1f}" y1="{base}" '
+            f'y2="{base}" stroke="{color}" stroke-width="1.5"/>'
+            f'<line x1="{x_of(stats["q25"]):.1f}" x2="{x_of(stats["q75"]):.1f}" y1="{base}" '
+            f'y2="{base}" stroke="{color}" stroke-width="4.5"/>'
+            f'<circle cx="{x_of(stats["median"]):.1f}" cy="{base}" r="3.5" fill="var(--surface)" '
+            f'stroke="{color}" stroke-width="2"/>'
+            f'<text x="{label_w - 8}" y="{base + 4}" text-anchor="end">{html.escape(label)}</text>'
+            f'<text x="{label_w + plot_w + 6}" y="{base + 4}" class="muted">'
+            f"n={stats['n_fibers']}</text></g>"
+        )
+        y += row_h
+    if not parts:
+        return ""
+    axis = [
+        f'<line x1="{label_w}" x2="{label_w + plot_w}" y1="{y}" y2="{y}" stroke="var(--rule)"/>'
+    ]
+    for tick in _ticks(low, high):
+        axis.append(
+            f'<line x1="{x_of(tick):.1f}" x2="{x_of(tick):.1f}" y1="{y}" y2="{y + 4}" '
+            f'stroke="var(--rule)"/><text x="{x_of(tick):.1f}" y="{y + 16}" text-anchor="middle" '
+            f'class="muted">{_fmt(tick)}</text>'
+        )
+    axis.append(
+        f'<text x="{label_w + plot_w / 2}" y="{y + 32}" text-anchor="middle" class="muted">'
+        f"{html.escape(MEASURE_LABELS.get(measure, measure))}</text>"
+    )
+    width = label_w + plot_w + 60
+    return (
+        f'<svg role="img" aria-label="{html.escape(MEASURE_LABELS.get(measure, measure))} '
+        f'distributions" viewBox="0 0 {width} {y + 40}" width="100%" '
+        f'style="max-width:{width}px">' + "".join(parts + axis) + "</svg>"
+    )
+
+
+def _count_bars(frame: pd.DataFrame, key: str, title: str) -> str:
+    """Analysis fibers per row, with the resolved count in the tooltip."""
+    label_w, bar_w, bar_h, gap = 170, 520, 14, 4
+    peak = max(float(frame["n_analysis"].max()), 1.0)
+    parts = []
+    y = 4
+    for _, row in frame.iterrows():
+        n = int(row["n_analysis"])
+        tip = f"{row[key]}: {n} analysis fibers, {int(row['n_resolved'])} resolved"
+        parts.append(
+            f'<g><title>{html.escape(tip)}</title>'
+            f'<text x="{label_w - 8}" y="{y + bar_h - 3}" text-anchor="end">'
+            f"{html.escape(str(row[key]))}</text>"
+            f'<rect x="{label_w}" y="{y}" width="{max(bar_w * n / peak, 0.5):.1f}" '
+            f'height="{bar_h}" rx="2" fill="var(--ink-2)"/>'
+            f'<text x="{label_w + bar_w * n / peak + 6:.1f}" y="{y + bar_h - 3}" class="muted">'
+            f"{n}</text></g>"
+        )
+        y += bar_h + gap
+    width = label_w + bar_w + 60
+    return (
+        f'<svg role="img" aria-label="{html.escape(title)}" viewBox="0 0 {width} {y}" '
+        f'width="100%" style="max-width:{width}px">' + "".join(parts) + "</svg>"
+    )
+
+
+def _nuclei_bars(rows: list[tuple[str, pd.Series]]) -> str:
+    """Share of fibers with 0, 1, 2, 3, and 4+ nuclei, one 100% bar per row."""
+    label_w, bar_w, bar_h, gap = 170, 520, 16, 4
+    parts = []
+    y = 4
+    for label, values in rows:
+        counts = finite(values)
+        if not counts.size:
+            continue
+        shares = [float((counts == k).mean()) for k in range(4)] + [float((counts >= 4).mean())]
+        x = float(label_w)
+        parts.append(
+            f'<text x="{label_w - 8}" y="{y + bar_h - 4}" text-anchor="end">'
+            f"{html.escape(label)}</text>"
+        )
+        for position, (name, share) in enumerate(zip(NUCLEI_BINS, shares, strict=True)):
+            if share <= 0:
+                continue
+            width = bar_w * share
+            tip = f"{label}: {name} nuclei {_pct(share)} of {counts.size} fibers"
+            parts.append(
+                f'<rect class="seg" x="{x:.1f}" y="{y}" width="{max(width - 2, 0.5):.1f}" '
+                f'height="{bar_h}" rx="2" fill="var(--ink-2)" '
+                f'fill-opacity="{0.15 + 0.2 * position:.2f}">'
+                f"<title>{html.escape(tip)}</title></rect>"
+            )
+            if share >= LABEL_MIN_SHARE:
+                parts.append(f'<text x="{x + 4:.1f}" y="{y + bar_h - 4}">{_pct(share)}</text>')
+            x += width
+        y += bar_h + gap
+    if not parts:
+        return ""
+    legend = "".join(
+        f'<span style="--swatch: color-mix(in srgb, var(--ink-2) {15 + 20 * i}%, transparent)">'
+        f"{name} nuclei</span>"
+        for i, name in enumerate(NUCLEI_BINS)
+    )
+    width = label_w + bar_w + 10
+    return (
+        f'<div class="legend">{legend}</div>'
+        f'<svg role="img" aria-label="Nuclei per fiber" viewBox="0 0 {width} {y}" width="100%" '
+        f'style="max-width:{width}px">' + "".join(parts) + "</svg>"
+    )
+
+
+def _levels(fibers: pd.DataFrame) -> list[tuple[str, list[tuple[str, pd.DataFrame]]]]:
+    """(level, [(label, fibers)]) for sections, mice, and condition groups when present."""
+    keys = [
+        column
+        for column in fibers.columns
+        if column not in {"image_id", "mouse_id", "section_id", "value_source", "final_class",
+                          "centrally_nucleated", *MEASURE_LABELS}
+    ]  # fmt: skip
+    levels = [
+        ("section", [(str(k), g) for k, g in fibers.groupby("image_id", sort=True)]),
+        ("mouse", [(str(k), g) for k, g in fibers.groupby("mouse_id", sort=True)]),
+    ]
+    if keys:
+        groups = []
+        for values, group in fibers.groupby(keys, sort=True):
+            values = values if isinstance(values, tuple) else (values,)
+            groups.append((" · ".join(str(v) for v in values), group))
+        levels.append(("group", groups))
+    return levels
+
+
+MORPHOLOGY_NOTE = (
+    "Each row shows the distribution of resolved fibers (shaded), the median (dot), and the "
+    "intervals holding the middle 50% (thick line) and 95% (thin line) of fibers. Groups pool "
+    "the fibers of their mice; for statistics, use one value per mouse. Values outside the axis "
+    "are drawn at its edge. The numbers are in <code>fiber_morphology_summary.csv</code>."
+)
+
+
+def _morphology_sections(
+    results_dir: Path, classes: list[str], labels: dict[str, str]
+) -> list[str]:
+    path = results_dir / "fiber_measurements.csv"
+    if not path.is_file():
+        return []
+    fibers = pd.read_csv(path, dtype=ID_DTYPES, keep_default_na=False, na_values=[""])
+    fibers["final_class"] = fibers["final_class"].fillna("").astype(str)
+    resolved = fibers[fibers["final_class"] != ""]
+    levels = _levels(fibers)
+    sections = ["<h2>Fiber size</h2>", f'<p class="note">{MORPHOLOGY_NOTE}</p>']
+    for measure in [m for m in MEASURE_LABELS if m in fibers.columns and m != "nuclei_count"]:
+        values = finite(resolved[measure])
+        if not values.size:
+            continue
+        low, high = (float(v) for v in np.quantile(values, [0.005, 0.995]))
+        low = min(low, 0.0) if low < (high - low) * 0.25 else low
+        if high <= low:  # every fiber the same size
+            pad = abs(high) * 0.1 or 1.0
+            low, high = low - pad, high + pad
+        sections.append(f"<h3>{html.escape(MEASURE_LABELS[measure])}</h3>")
+        for level, units in levels:
+            rows = [
+                (label, g.loc[g["final_class"] != "", measure], "var(--ink-2)")
+                for label, g in units
+            ]
+            sections += [
+                f'<p class="note">{LEVEL_TITLES[level]}</p>',
+                _half_eye_chart(rows, low, high, measure),
+            ]
+        typed = []
+        for level, units in levels[1:]:
+            rows = [
+                (f"{label} · {_label(name, labels)}", g.loc[g["final_class"] == name, measure],
+                 f"var(--c-{position})")
+                for label, g in units
+                for position, name in enumerate(classes)
+            ]  # fmt: skip
+            typed += [f'<p class="note">{LEVEL_TITLES[level]}</p>', _half_eye_chart(
+                rows, low, high, measure
+            )]
+        sections.append(
+            "<details><summary>By final fiber type</summary>"
+            + _legend(classes, labels)
+            + "".join(typed)
+            + "</details>"
+        )
+    return sections
+
+
+def _nuclei_distribution(results_dir: Path) -> list[str]:
+    path = results_dir / "fiber_measurements.csv"
+    if not path.is_file():
+        return []
+    fibers = pd.read_csv(path, dtype=ID_DTYPES, keep_default_na=False, na_values=[""])
+    if "nuclei_count" not in fibers.columns:
+        return []
+    sections = [
+        "<h3>Nuclei per fiber</h3>",
+        '<p class="note">Share of analysis fibers with nuclear data holding 0, 1, 2, 3, or 4 or '
+        "more nuclei. Groups pool the fibers of their mice.</p>",
+    ]
+    for level, units in _levels(fibers):
+        chart = _nuclei_bars([(label, g["nuclei_count"]) for label, g in units])
+        if chart:
+            sections += [f'<p class="note">{LEVEL_TITLES[level]}</p>', chart]
+    return sections
+
+
 def _class_notes(classes: list[str], labels: dict[str, str]) -> list[str]:
     if "negative" not in classes:
         return []
@@ -355,7 +625,17 @@ def build_cohort_report(results_dir: Path) -> str:
             '<p class="note">Mean ± SD across mice of mouse-level finalized proportions.</p>',
             _cohort_table(cohort, classes, labels),
         ]
-    sections += _nuclei_sections(mouse, results_dir, classes, labels)
+    sections += [
+        "<h2>Fibers counted</h2>",
+        '<p class="note">Analysis fibers (not excluded) per section and per mouse.</p>',
+        _count_bars(image, "image_id", "Analysis fibers per section"),
+        _count_bars(mouse, "mouse_id", "Analysis fibers per mouse"),
+    ]
+    sections += _morphology_sections(results_dir, classes, labels)
+    nuclei = _nuclei_sections(mouse, results_dir, classes, labels)
+    if nuclei:
+        nuclei += _nuclei_distribution(results_dir)
+    sections += nuclei
     roi_path = results_dir / "roi_summary.csv"
     if roi_path.is_file():
         roi = pd.read_csv(roi_path, dtype=ID_DTYPES)
